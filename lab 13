@@ -1,0 +1,93 @@
+
+import pandas as pd
+
+# EXERCISE 1
+print("\nEXERCISE 1")
+df = pd.read_csv("data/retail_sales.csv")
+
+print(df.head())
+print("\nShape:")
+print(df.shape)
+
+print("\nColumns:")
+print(df.columns.tolist())
+
+print("\nData Types:")
+print(df.dtypes)
+
+# EXERCISE 2
+print("\nEXERCISE 2")
+south = df[df["region"] == "South"]
+
+print("South row count:", len(south))
+print(south.head())
+
+# EXERCISE 3
+print("\nEXERCISE 3")
+top5 = df.sort_values("revenue", ascending=False).head(5)
+print(top5)
+
+# EXERCISE 4
+print("\nEXERCISE 4")
+big_south = df[(df["region"] == "South") & (df["revenue"] > 1000)]
+
+print("Rows:", len(big_south))
+print(big_south.head())
+
+# EXERCISE 5
+print("\nEXERCISE 5")
+df["per_unit"] = df["revenue"] / df["quantity"]
+
+print(df.head())
+
+mean_per_unit = df["per_unit"].mean()
+print("\nMean Per Unit Price:")
+print(mean_per_unit)
+
+# EXERCISE 6
+print("\nEXERCISE 6")
+
+print("Unique Regions:")
+print(df["region"].unique())
+
+print("\nRegion Counts:")
+print(df["region"].value_counts())
+
+# EXERCISE 7
+print("\nEXERCISE 7")
+
+subset = df[["region", "product", "revenue"]]
+
+print("Subset Shape:")
+print(subset.shape)
+
+# EXERCISE 8
+print("\nEXERCISE 8")
+
+df.to_csv("data/explored.csv", index=False)
+
+print("explored.csv has been saved.")
+
+
+
+
+1. Without looking at your code, can you explain what a boolean filter does in plain English?
+
+A boolean filter selects only the rows that meet a specific condition. It evaluates
+each row as either True or False and keeps only the rows where the condition is True.
+
+2. What is the difference between df["revenue"] and df[["revenue"]]?
+When does the distinction matter?
+
+df["revenue"] returns a Series (a single column of data).
+df[["revenue"]] returns a DataFrame (a table containing one column).
+
+The distinction matters when using methods that expect a DataFrame or when selecting
+multiple columns. Double brackets preserve the DataFrame structure.
+
+3. If a colleague who only knows Excel asked you to explain why you would choose
+pandas for this task, what is the single most compelling reason you would give?
+
+The biggest advantage of pandas is automation. Once the code is written, the same
+analysis can be repeated on thousands or millions of rows instantly without manually
+clicking through menus or applying filters each time.
