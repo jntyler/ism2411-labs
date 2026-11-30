@@ -1,0 +1,199 @@
+import pandas as pd
+
+# ==================================================
+# EXERCISE 1
+# ==================================================
+print("\nEXERCISE 1")
+
+df = pd.read_csv("data/messy_sales.csv")
+
+print(df.info())
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+"""
+Data Quality Issues Observed:
+
+1. Some columns contain missing values.
+2. unit_price is stored as text because it contains $
+   symbols and commas.
+3. order_date contains inconsistent date formats and
+   possibly invalid values.
+"""
+
+
+# ==================================================
+# EXERCISE 2
+# ==================================================
+print("\nEXERCISE 2")
+
+df.columns = df.columns.str.lower().str.replace(" ", "_")
+
+print(df.columns.tolist())
+
+
+# ==================================================
+# EXERCISE 3
+# ==================================================
+print("\nEXERCISE 3")
+
+print("Shape before cleaning:")
+print(df.shape)
+
+# Fill numeric missing values with column means
+# because these fields are needed for calculations.
+
+numeric_cols = ["unit_price", "quantity_sold"]
+
+for col in numeric_cols:
+    if col in df.columns:
+        df[col] = df[col].fillna(df[col].mean())
+
+# Essential identifiers cannot be recovered.
+# Rows missing these values are removed.
+
+df = df.dropna(subset=["order_id", "order_date"])
+
+print("\nShape after cleaning:")
+print(df.shape)
+
+print("\nRemaining Missing Values:")
+print(df.isnull().sum())
+
+
+# ==================================================
+# EXERCISE 4
+# ==================================================
+print("\nEXERCISE 4")
+
+# Convert dates
+
+df["order_date"] = pd.to_datetime(
+    df["order_date"],
+    errors="coerce"
+)
+
+print("NaT values created:")
+print(df["order_date"].isna().sum())
+
+# Remove rows where date conversion failed
+df = df.dropna(subset=["order_date"])
+
+# Clean unit_price text
+df["unit_price"] = (
+    df["unit_price"]
+    .astype(str)
+    .str.replace("$", "", regex=False)
+    .str.replace(",", "", regex=False)
+)
+
+df["unit_price"] = df["unit_price"].astype(float)
+
+# Quantity to integer
+df["quantity_sold"] = df["quantity_sold"].astype(int)
+
+# Revenue column required for Lab 15
+df["revenue"] = (
+    df["unit_price"] * df["quantity_sold"]
+).round(2)
+
+print("\nData Types:")
+print(df.dtypes)
+
+
+# ==================================================
+# EXERCISE 5
+# ==================================================
+print("\nEXERCISE 5")
+
+duplicates = df.duplicated().sum()
+
+print("Duplicate Rows:", duplicates)
+
+if duplicates > 0:
+    df = df.drop_duplicates()
+
+print("Shape After Duplicate Removal:")
+print(df.shape)
+
+
+# ==================================================
+# EXERCISE 6
+# ==================================================
+print("\nEXERCISE 6")
+
+print(df.describe())
+
+"""
+Suspicious Statistics:
+
+1. Negative revenue values exist.
+   Business Explanation:
+   These likely represent customer returns or refunds.
+   Returns are legitimate business activity and should remain.
+
+2. Extremely large quantities sold may exist.
+   Business Explanation:
+   A value such as 9,999 is likely a placeholder or
+   data-entry error rather than an actual sale.
+"""
+
+# Remove known placeholder quantity values
+
+df = df[df["quantity_sold"] != 9999]
+
+print("\nShape After Removing Placeholder Quantities:")
+print(df.shape)
+
+
+# ==================================================
+# EXERCISE 7
+# ==================================================
+print("\nEXERCISE 7")
+
+df.to_csv(
+    "data/clean_sales.csv",
+    index=False)
+
+print("clean_sales.csv created.")
+
+# Reload normally
+
+check1 = pd.read_csv("data/clean_sales.csv")
+
+print("\nReloaded Normally:")
+print(check1.info())
+
+# Reload preserving datetime
+
+check2 = pd.read_csv(
+    "data/clean_sales.csv",
+    parse_dates=["order_date"])
+
+print("\nReloaded With parse_dates:")
+print(check2.info())
+
+
+
+SELF-ASSESSMENT
+
+1. Which of the three cleaning decisions — drop, fill, or flag — feels most ambiguous to you?
+What additional information would you want before making that call on real data?
+
+Filling values is the most ambiguous because it requires assumptions about what the
+missing data should be. Before making that decision, I would want to know why the
+values are missing, how frequently they occur, and whether the missing records are
+related to a specific customer, product, region, or business process.
+
+2. Look at your comments. If someone who didn't know the dataset read your script,
+would they understand why you made each decision?
+
+Yes. Each cleaning decision includes an explanation that describes both what was
+changed and why the change improves data quality or preserves meaningful business data.
+
+3. After running describe(), what is the most important thing you noticed about this
+dataset that you did not expect when you first loaded it?
+
+The most surprising finding was the presence of extremely large quantities, such as
+9,999 units sold. Those values appear unrealistic compared to the rest of the data
+and suggest placeholder entries or data-entry mistakes rather than legitimate sales.
