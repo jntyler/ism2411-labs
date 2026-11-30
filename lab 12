@@ -1,0 +1,139 @@
+import csv
+from datetime import datetime
+
+total_revenue = 0
+row_count = 0
+written_count = 0
+
+print("EXERCISE 2")
+with open("data/sales.csv", "r") as file:
+    reader = csv.reader(file)
+
+    for row in reader:
+        print(row)
+
+print("\nEXERCISE 3")
+with open("data/sales.csv", "r") as file:
+    reader = csv.reader(file)
+
+    header = next(reader)
+    print("Header:", header)
+
+    for row in reader:
+        print(row)
+
+print("\nEXERCISE 4")
+with open("data/sales.csv", "r") as file:
+    reader = csv.reader(file)
+
+    next(reader)
+
+    total_revenue = 0
+
+    for row in reader:
+        product = row[0]
+        price = float(row[1])
+        quantity = int(row[2])
+
+        revenue = price * quantity
+        total_revenue += revenue
+
+        print(
+            f"{product}: {quantity} units × ${price:.2f} = ${revenue:.2f}")
+
+print(f"\nTotal Revenue: ${total_revenue:.2f}")
+
+print("\nEXERCISE 5")
+with open("data/sales.csv", "r") as infile, \
+     open("data/cleaned.csv", "w", newline="") as outfile:
+
+    reader = csv.reader(infile)
+    writer = csv.writer(outfile)
+
+    next(reader)
+
+    writer.writerow(["Product", "Price", "Qty", "Total"])
+
+    row_count = 0
+    written_count = 0
+
+    for row in reader:
+        row_count += 1
+
+        product = row[0]
+        price = float(row[1])
+        quantity = int(row[2])
+
+        revenue = price * quantity
+
+        if revenue > 100:
+            writer.writerow(
+                [product, f"{price:.2f}", quantity, f"{revenue:.2f}"]
+            )
+            written_count += 1
+
+print(f"Rows in original file: {row_count}")
+print(f"Rows written to cleaned.csv: {written_count}")
+
+print("\nEXERCISE 6")
+# csv.reader is useful when column positions are known and fixed.
+# csv.DictReader is easier when accessing columns by name and improves readability.
+
+dict_total = 0
+
+with open("data/sales.csv", "r") as file:
+    reader = csv.DictReader(file)
+
+    for row in reader:
+        product = row["product"]
+        price = float(row["price"])
+        quantity = int(row["quantity"])
+
+        revenue = price * quantity
+        dict_total += revenue
+
+        print(f"{product}: ${revenue:.2f}")
+
+print(f"Total Revenue (DictReader): ${dict_total:.2f}")
+
+print("\nEXERCISE 7")
+summary = {}
+
+with open("data/sales.csv", "r") as file:
+    reader = csv.DictReader(file)
+
+    for row in reader:
+        product = row["product"]
+        price = float(row["price"])
+        quantity = int(row["quantity"])
+
+        revenue = price * quantity
+
+        if product not in summary:
+            summary[product] = 0
+
+        summary[product] += revenue
+
+for product in sorted(summary):
+    print(f"{product}: ${summary[product]:.2f}")
+
+print("\nEXERCISE 8")
+with open("data/run_log.txt", "a") as log_file:
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    log_file.write(
+        f"{timestamp} - Total Revenue: ${total_revenue:.2f}\n")
+
+print("Revenue logged to data/run_log.txt")
+
+ Reflection Question 1:
+# Python and Excel can both be used to read, filter, and analyze data, but Python
+# automates the process and can handle large datasets with very little manual work.
+# Excel is easier for quick visual analysis and creating charts, while Python is
+# better for repeatable tasks, automation, and processing large amounts of data.
+
+# Reflection Question 2:
+# A business might use an append-mode log file to track daily sales reports,
+# inventory updates, or system activity. Append mode is useful because it preserves
+# all previous records and adds new entries to the end of the file, creating a
+# complete history that can be reviewed later.
+
